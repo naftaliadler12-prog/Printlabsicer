@@ -95,9 +95,10 @@ fun AppTile(app: AppItem, selected: Boolean, onClick: () -> Unit) {
                     .border(2.dp, border, RoundedCornerShape(16.dp))
                     .padding(4.dp)
             ) { AppIcon(app.packageName, Modifier.fillMaxSize()) }
-            AnimatedVisibility(selected, enter = scaleIn() + fadeIn(), exit = scaleOut() + fadeOut()) {
+            val badge by animateFloatAsState(if (selected) 1f else 0f, spring(dampingRatio = Spring.DampingRatioMediumBouncy), label = "badge")
+            if (badge > 0.01f) {
                 Box(
-                    Modifier.size(22.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary),
+                    Modifier.size(22.dp).scale(badge).clip(CircleShape).background(MaterialTheme.colorScheme.primary),
                     contentAlignment = Alignment.Center,
                 ) { Icon(Icons.Rounded.Check, null, tint = Color.White, modifier = Modifier.size(15.dp)) }
             }
