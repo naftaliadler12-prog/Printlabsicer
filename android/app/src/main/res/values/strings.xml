@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">AppLock</string>
+    <string name="accessibility_description">AppLock uses this service only to notice which app is in the foreground, so it can stop apps you chose to lock during a focus session. It does not read what is on your screen, and it never collects or sends data. Emergency calling is never blocked.</string>
+</resources>
