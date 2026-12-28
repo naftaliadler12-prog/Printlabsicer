@@ -4,7 +4,6 @@ import ManagedSettings
 
 struct HomeView: View {
     @EnvironmentObject var model: FocusModel
-    @State private var confirmStop = false
     var goFocus: () -> Void
     var goInsights: () -> Void
     var openSettings: () -> Void
@@ -51,10 +50,6 @@ struct HomeView: View {
                     Button(action: openSettings) { Image(systemName: "gearshape") }
                 }
             }
-            .confirmationDialog("End this session?", isPresented: $confirmStop, titleVisibility: .visible) {
-                Button("End session", role: .destructive) { model.stopLock() }
-                Button("Keep focusing", role: .cancel) {}
-            } message: { Text("Your apps will unlock right away.") }
         }
     }
 
@@ -90,10 +85,7 @@ struct HomeView: View {
             if let g = a.goal, !g.isEmpty { Text(g).fontWeight(.medium).multilineTextAlignment(.center) }
             Text("\(a.itemCount) locked · unlocks at \(a.endsAt.clock)").font(.footnote).opacity(0.8)
 
-            Button { confirmStop = true } label: {
-                Label("End session", systemImage: "stop.fill").fontWeight(.semibold).frame(maxWidth: .infinity).padding(.vertical, 14)
-            }
-            .overlay(Capsule().stroke(.white.opacity(0.5)))
+            Text("Locked until the timer ends. There is no way to end a session early.").font(.caption).opacity(0.8).multilineTextAlignment(.center)
         }
         .foregroundStyle(.white)
         .frame(maxWidth: .infinity)

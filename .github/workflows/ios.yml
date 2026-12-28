@@ -1,0 +1,16 @@
+name: iOS compile check
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - name: Generate Xcode project
+        working-directory: ios
+        run: xcodegen generate
+      - name: Build (unsigned, compile check only)
+        working-directory: ios
+        run: xcodebuild -project AppLock.xcodeproj -scheme AppLock -sdk iphoneos -configuration Debug CODE_SIGNING_ALLOWED=NO CODE_SIGN_IDENTITY="" build 2>&1 | tail -150
