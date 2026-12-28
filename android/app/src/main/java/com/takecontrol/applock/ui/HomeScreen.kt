@@ -68,7 +68,6 @@ fun HomeScreen(
     onSettings: () -> Unit,
     onEnableAccess: () -> Unit,
 ) {
-    var confirmStop by remember { mutableStateOf(false) }
     val active = ui.active
     val lockedPkgs = active?.packages ?: emptySet()
     val available = remember(ui.apps, lockedPkgs) { ui.apps.filter { it.packageName !in lockedPkgs } }
@@ -103,7 +102,6 @@ fun HomeScreen(
                         plannedMs = active.plannedMs,
                         lockedCount = active.packages.size,
                         goal = active.goal,
-                        onStop = { confirmStop = true },
                     )
                 } else {
                     IdleHero(onStartSession)
@@ -172,20 +170,10 @@ fun HomeScreen(
             items(ui.history.take(3), key = { it.id }) { SessionRow(it) }
         }
     }
-
-    if (confirmStop && active != null) {
-        AlertDialog(
-            onDismissRequest = { confirmStop = false },
-            title = { Text("End this session?") },
-            text = { Text("Your apps will unlock right away. You still have ${formatDuration(ui.remainingMs)} left. You've got this.") },
-            confirmButton = { TextButton({ confirmStop = false; vm.stopLock() }) { Text("End session") } },
-            dismissButton = { TextButton({ confirmStop = false }) { Text("Keep focusing") } },
-        )
-    }
 }
 
 @Composable
-private fun ActiveHero(remainingMs: Long, plannedMs: Long, lockedCount: Int, goal: String?, onStop: () -> Unit) {
+private fun ActiveHero(remainingMs: Long, plannedMs: Long, lockedCount: Int, goal: String?) {
     val progress = if (plannedMs > 0) remainingMs.toFloat() / plannedMs else 0f
     Box(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(32.dp)).background(heroBrush(isDark())).padding(22.dp),
@@ -216,17 +204,10 @@ private fun ActiveHero(remainingMs: Long, plannedMs: Long, lockedCount: Int, goa
                 modifier = Modifier.padding(top = 4.dp),
             )
             Spacer(Modifier.height(18.dp))
-            OutlinedButton(
-                onClick = onStop,
-                shape = RoundedCornerShape(28.dp),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
-                border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.5f)),
-                modifier = Modifier.fillMaxWidth().height(52.dp),
-            ) {
-                Icon(Icons.Rounded.Stop, null)
-                Spacer(Modifier.width(8.dp))
-                Text("End session", fontWeight = FontWeight.SemiBold)
-            }
+            Text(
+                "Locked until the timer ends. There is no way to end a session early.",
+                color = Color.White.copy(alpha = 0.8f), fontSize = 12.sp, textAlign = TextAlign.Center,
+            )
         }
     }
 }

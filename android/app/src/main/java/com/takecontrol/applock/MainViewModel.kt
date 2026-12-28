@@ -120,11 +120,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         return true
     }
 
-    fun stopLock() {
-        repo.stopEarly()
-        LockService.stop(ctx)
-    }
-
     // ---- AI ----
     fun setAiText(t: String) = _ui.update { it.copy(aiText = t) }
 

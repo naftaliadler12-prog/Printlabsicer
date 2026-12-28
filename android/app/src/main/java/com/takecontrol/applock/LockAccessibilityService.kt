@@ -42,8 +42,12 @@ class LockAccessibilityService : AccessibilityService() {
             repo.finalizeIfExpired()?.let { Notifier.completed(this, it) }
             return
         }
-        if (pkg !in session.packages) return
-        if (SafeList.isNeverBlock(this, pkg)) return
+        val cls = event.className?.toString() ?: ""
+        val tamper = isTamperScreen(pkg, cls)
+        if (!tamper) {
+            if (pkg !in session.packages) return
+            if (SafeList.isNeverBlock(this, pkg)) return
+        }
 
         val now = System.currentTimeMillis()
         if (now - lastBlockAt < 700) return
@@ -67,6 +71,21 @@ class LockAccessibilityService : AccessibilityService() {
                 )
             } catch (_: Exception) { /* the app is already off screen; the toast has explained */ }
         }, 180)
+    }
+
+    /**
+     * During a session there is no way to end it early, so also keep the user out of the system
+     * screens that could switch AppLock off: accessibility settings, app details (force stop /
+     * uninstall) and the uninstall dialog. Best effort: screen names vary by phone maker.
+     * Emergency calling is unaffected.
+     */
+    private fun isTamperScreen(pkg: String, cls: String): Boolean {
+        val c = cls.lowercase()
+        val settings = pkg.contains("settings") && pkg != "com.android.providers.settings"
+        if (settings && (c.contains("accessib") || c.contains("installedappdetails") || c.contains("appinfo") ||
+                c.contains("applicationinfo") || c.contains("deviceadmin"))) return true
+        if (pkg.contains("packageinstaller") && c.contains("uninstall")) return true
+        return false
     }
 
     private fun labelOf(pkg: String): String = try {
